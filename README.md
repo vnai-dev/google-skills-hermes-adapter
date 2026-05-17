@@ -68,7 +68,9 @@ Do not install generated files into hand-authored categories unless you intentio
 
 ## Automatic updates
 
-`.github/workflows/update-google-skills.yml` runs weekly and on demand. It:
+`update-google-skills.workflow.yml` is included as a ready-to-enable GitHub Actions workflow template. Move it to `.github/workflows/update-google-skills.yml` after pushing with a GitHub token that has the `workflow` scope.
+
+The workflow runs weekly and on demand. It:
 
 1. Checks out this adapter repo.
 2. Runs the converter against `google/skills@main`.
