@@ -1,0 +1,51 @@
+name: Update Google Skills
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout adapter
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install pyyaml
+
+      - name: Convert google/skills
+        run: |
+          python scripts/convert_google_skills.py \
+            --source https://github.com/google/skills.git \
+            --ref main \
+            --output dist/google
+
+      - name: Validate generated skills
+        run: python scripts/validate_generated.py dist/google
+
+      - name: Force-add generated output
+        run: git add -f dist/google
+
+      - name: Create update pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: bot/update-google-skills
+          title: "chore: update generated Google Hermes skills"
+          commit-message: "chore: update generated Google Hermes skills"
+          body: |
+            Automated conversion from upstream `google/skills`.
+
+            Generated files are isolated under `dist/google/` and namespaced with `google-` to avoid conflicts with hand-authored Hermes skills.
+          add-paths: |
+            dist/google
